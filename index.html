@@ -1,592 +1,728 @@
 <!DOCTYPE html>
-<html lang="en">
-
+<html lang="ms">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Kuiz Warna Jiwa - Penasihat Akademik (Deep Analytics)</title>
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
-    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <title>Sistem Inventori Personaliti Sidek (IPS)</title>
+    <!-- Mod Luar Talian (Offline CSS) -->
+    <link href="css/bootstrap.min.css" rel="stylesheet">
     <style>
-        body {
-            font-family: 'Poppins', sans-serif;
-            background-color: #f4f7f6;
-            color: #333;
+        body { 
+            background-color: #f0f4f8; 
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            color: #334e68;
         }
-
-        .quiz-container {
-            max-width: 750px;
-            margin: 50px auto;
+        .hero-section { 
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%); 
+            color: white; 
+            padding: 50px 20px; 
+            border-radius: 0 0 30px 30px;
+            box-shadow: 0 4px 20px rgba(30, 60, 114, 0.2);
         }
-
-        .card {
-            border: none;
-            border-radius: 15px;
-            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.05);
+        .card-quiz { 
+            border: none; 
+            border-radius: 16px; 
+            box-shadow: 0 8px 24px rgba(0,0,0,0.04); 
+            background: white; 
         }
-
-        .btn-radio {
-            display: none;
+        .question-title-panel {
+            background-color: #f8fafc;
+            border-bottom: 2px solid #e2e8f0;
+            padding: 15px 20px;
+            border-radius: 16px 16px 0 0;
         }
-
-        .btn-label {
-            display: block;
-            padding: 15px;
-            margin: 10px 0;
-            border: 2px solid #e0e0e0;
-            border-radius: 10px;
+        .question-box { 
+            padding: 18px 20px; 
+            border-bottom: 1px solid #f0f4f8; 
+            transition: all 0.2s ease-in-out;
+        }
+        .question-box:last-child { 
+            border-bottom: none; 
+        }
+        .question-box:hover { 
+            background-color: #f8fbfd; 
+        }
+        .sticky-progress { 
+            position: sticky; 
+            top: 0; 
+            z-index: 1020; 
+            background: rgba(255, 255, 255, 0.9); 
+            backdrop-filter: blur(10px); 
+            border-bottom: 1px solid #e2e8f0; 
+            padding: 12px 0;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.03);
+        }
+        
+        /* Gunting Butang YA/TIDAK Gaya Premium Kontemporari */
+        .opt-container {
+            display: flex;
+            background-color: #f1f5f9;
+            padding: 4px;
+            border-radius: 30px;
+            width: 100%;
+            max-width: 180px;
+            margin-left: auto;
+        }
+        .opt-label {
+            flex: 1;
+            text-align: center;
+            padding: 6px 12px;
             cursor: pointer;
+            border-radius: 25px;
+            font-size: 13px;
+            font-weight: 600;
             transition: all 0.2s ease;
-            font-weight: 500;
+            color: #627d98;
+            margin: 0;
         }
-
-        .btn-radio:checked+.btn-label.lbl-ya {
-            background-color: #d1e7dd;
-            border-color: #a3cfbb;
-            color: #0f5132;
+        .btn-check:checked + .opt-label-ya {
+            background-color: #2ec4b6 !important;
+            color: white !important;
+            box-shadow: 0 4px 10px rgba(46, 196, 182, 0.3);
         }
-
-        .btn-radio:checked+.btn-label.lbl-tidak {
-            background-color: #f8d7da;
-            border-color: #f5c2c7;
-            color: #842029;
+        .btn-check:checked + .opt-label-tidak {
+            background-color: #e63946 !important;
+            color: white !important;
+            box-shadow: 0 4px 10px rgba(230, 57, 70, 0.3);
         }
-
-        .progress {
-            height: 10px;
-            border-radius: 5px;
+        
+        .profile-display { 
+            background-color: #f8fafc; 
+            border-left: 6px solid #1e3c72; 
+            padding: 20px; 
+            border-radius: 4px 16px 16px 4px; 
         }
-
-        .color-badge {
-            padding: 6px 16px;
-            border-radius: 20px;
-            color: white;
-            font-weight: bold;
-            display: inline-block;
-            font-size: 0.9rem;
+        
+        /* Maklumbalas Visual Jika Soalan Tertinggal */
+        .unanswered-highlight { 
+            background-color: #fff5f5 !important; 
+            border-left: 5px solid #e63946 !important;
+            animation: shake 0.4s ease-in-out;
         }
-
-        .bg-merah {
-            background-color: #dc3545 !important;
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-4px); }
+            75% { transform: translateX(4px); }
         }
-
-        .bg-kuning {
-            background-color: #ffc107 !important;
-            color: #212529 !important;
-        }
-
-        .bg-biru {
-            background-color: #0d6efd !important;
-        }
-
-        .bg-hijau {
-            background-color: #198754 !important;
-        }
-
-        .analysis-box {
-            background-color: #ffffff;
-            border-left: 5px solid #0d6efd;
-            padding: 20px;
-            border-radius: 0 10px 10px 0;
-        }
-
-        /* 🖨️ OPTIMASI KHAS UNTUK CETAKAN 1 MUKA SURAT (PDF) */
+        
+        /* Cetakan Dioptimumkan untuk Tepat 2 Muka Surat A4 */
         @media print {
-            @page {
-                size: A4;
-                margin: 1cm;
-                /* Margin seimbang untuk keliling kertas */
-            }
-
-            body {
-                background-color: #fff;
-                color: #000;
-                font-size: 12px;
-                /* Kecilkan saiz font asas */
-                line-height: 1.4;
-            }
-
-            .quiz-container {
-                max-width: 100%;
-                margin: 0;
-                padding: 0;
-            }
-
-            .card {
-                box-shadow: none;
-                border: none;
-                padding: 0 !important;
-            }
-
-            h3 {
-                font-size: 1.4rem !important;
-                margin-bottom: 15px !important;
-            }
-
-            h5 {
-                font-size: 1.05rem !important;
-                margin-bottom: 8px !important;
-            }
-
-            .alert {
-                padding: 10px !important;
-                margin-bottom: 15px !important;
-            }
-
-            .mb-3,
-            .mb-4 {
-                margin-bottom: 10px !important;
-                /* Rapatkan margin bahagian */
-            }
-
-            .progress {
-                height: 8px !important;
-                /* Bar progress lebih nipis */
-            }
-
-            .analysis-box {
-                padding: 12px 15px !important;
-                /* Kurangkan padding dalam kotak */
-                border-left: 4px solid #0d6efd !important;
-                background-color: #f8f9fa !important;
-                font-size: 11.5px;
-                /* Font bahagian analisis dikecilkan sedikit lagi */
-            }
-
-            .analysis-box p,
-            .analysis-box ul {
-                margin-bottom: 6px !important;
-            }
-
-            /* Sembunyikan elemen yang mengganggu struktur cetakan */
-            #view-onboarding,
-            #view-quiz,
-            .no-print,
-            .btn,
-            hr {
-                display: none !important;
-            }
-
-            .progress,
-            .progress-bar,
-            .analysis-box {
-                -webkit-print-color-adjust: exact;
-                print-color-adjust: exact;
-            }
+            @page { size: A4; margin: 12mm 15mm 12mm 15mm; }
+            body { background-color: #fff; font-size: 11px; color: #000; }
+            .hero-section, .sticky-progress, #ipsForm, .no-print { display: none !important; }
+            #resultCard { display: block !important; box-shadow: none !important; padding: 0 !important; margin: 0 !important; width: 100%; }
+            .card-quiz { border: none !important; background: transparent !important; }
+            .profile-display { background-color: #f8fafc !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; padding: 12px !important; margin-bottom: 15px !important; border-left: 4px solid #1e3c72 !important; }
+            .table { font-size: 10.5px !important; width: 100% !important; margin-bottom: 0 !important; }
+            .table th, .table td { padding: 6px 8px !important; border: 1px solid #cbd5e1 !important; }
+            .badge { -webkit-print-color-adjust: exact; print-color-adjust: exact; font-size: 10px !important; padding: 4px 8px !important; color: #fff !important; }
+            .bg-success { background-color: #198754 !important; }
+            .bg-danger { background-color: #dc3545 !important; }
+            .bg-warning { background-color: #ffc107 !important; color: #000 !important; }
+            .bg-info { background-color: #0dcaf0 !important; color: #000 !important; }
+            .bg-secondary { background-color: #6c757d !important; }
+            .alert { -webkit-print-color-adjust: exact; print-color-adjust: exact; padding: 12px !important; font-size: 11px !important; margin-top: 15px !important; }
+            
+            .table tbody tr { page-break-inside: avoid; }
+            .page-break-row { page-break-before: always; }
         }
     </style>
 </head>
-
 <body>
 
-    <div class="container quiz-container">
-        <div id="view-onboarding" class="card p-5 text-center">
-            <h2 class="fw-bold mb-3 text-primary">Kuiz Warna Jiwa Pelajar</h2>
-            <p class="text-muted mb-4">Kuiz 100 soalan praktikal untuk memetakan kecenderungan personaliti anda demi
-                pembangunan akademik, penentuan posisi program, and bimbingan optimum bersama Penasihat Akademik (PA).
-            </p>
+<!-- Header Banner -->
+<div class="hero-section text-center">
+    <div class="container">
+        <h1 class="fw-bold display-6">Inventori Personaliti Sidek (IPS)</h1>
+        <p class="lead opacity-75 mb-0">Sistem Pengiraan Digital Profil Personaliti & Skala Penipuan Pintar</p>
+    </div>
+</div>
 
-            <div class="text-start mb-4 bg-light p-4 rounded">
-                <h5 class="fw-bold mb-3">Sila Isi Maklumat Diri:</h5>
-                <div class="mb-3">
-                    <label for="student-name" class="form-label">Nama Penuh</label>
-                    <input type="text" class="form-control" id="student-name" placeholder="Contoh: Ahmad Bin Ali"
-                        required>
+<!-- Sticky Progress Tracker -->
+<div class="sticky-progress">
+    <div class="container d-flex align-items-center justify-content-between flex-wrap gap-2">
+        <span class="fw-bold text-secondary text-sm" id="progressText">Kemajuan: 0 / 160 Soalan Dijawab</span>
+        <div class="progress flex-grow-1 mx-md-3 mx-0" style="height: 10px; min-width: 150px;">
+            <div id="progressBar" class="progress-bar progress-bar-striped progress-bar-animated bg-primary" role="progressbar" style="width: 0%"></div>
+        </div>
+        <button type="button" class="btn btn-sm btn-outline-danger rounded-pill px-3" onclick="isiSemula()">Kosongkan</button>
+    </div>
+</div>
+
+<div class="container my-4">
+    <form id="ipsForm">
+        <!-- Maklumat Calon Card -->
+        <div class="card card-quiz p-4 mb-4">
+            <div class="border-bottom pb-2 mb-3">
+                <h5 class="fw-bold text-primary mb-0">📝 Maklumat Calon</h5>
+            </div>
+            <div class="row g-3 mb-2">
+                <div class="col-md-5">
+                    <label class="form-label fw-semibold text-secondary">Nama Penuh Pelajar</label>
+                    <input type="text" id="inputNama" class="form-control form-control-lg rounded-3" required placeholder="Masukkan nama penuh pelajar">
                 </div>
-                <div class="mb-3">
-                    <label for="student-matrix" class="form-label">No. Matriks</label>
-                    <input type="text" class="form-control" id="student-matrix" placeholder="Contoh: 01DDT26F10XX"
-                        required>
+                <div class="col-md-4">
+                    <label class="form-label fw-semibold text-secondary">No. Pendaftaran / Matrik</label>
+                    <input type="text" id="inputNoPend" class="form-control form-control-lg rounded-3" required placeholder="Contoh: 10DIT26F1001">
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label fw-semibold text-secondary">Jantina</label>
+                    <select id="inputJantina" class="form-select form-control-lg rounded-3" required>
+                        <option value="">Pilih...</option>
+                        <option value="Lelaki">Lelaki</option>
+                        <option value="Perempuan">Perempuan</option>
+                    </select>
                 </div>
             </div>
 
-            <button class="btn btn-primary btn-lg w-100 py-3 fw-bold" onclick="startQuiz()">Mula Kuiz Sekarang</button>
+            <div class="alert alert-info mt-4 mb-0 rounded-3 border-0" role="alert">
+                <div class="d-flex gap-2">
+                    <span>💡</span>
+                    <div><strong>Arahan Ujian:</strong> Jika pernyataan di bawah menerangkan diri anda, pilih <strong>YA</strong>. Jika ia tidak sepadan dengan diri anda, pilih <strong>TIDAK</strong>. Jawab secara spontan.</div>
+                </div>
+            </div>
         </div>
 
-        <div id="view-quiz" class="card p-4 d-none">
-            <div class="d-flex justify-content-between align-items-center mb-3">
-                <span class="text-muted small fw-bold" id="question-counter">Soalan 1 daripada 100</span>
-                <span class="badge bg-secondary" id="category-badge">Kategori</span>
+        <!-- Senarai Soalan Card -->
+        <div class="card card-quiz mb-4">
+            <div class="question-title-panel">
+                <h5 class="fw-bold text-secondary mb-0">📋 Senarai Pernyataan Ujian</h5>
             </div>
+            <div id="questionsContainer"></div>
+        </div>
 
-            <div class="progress mb-4">
-                <div id="quiz-progress" class="progress-bar progress-bar-striped progress-bar-animated bg-success"
-                    role="progressbar" style="width: 1%"></div>
-            </div>
+        <!-- Butang Kira -->
+        <div class="text-center mb-5">
+            <button type="submit" class="btn btn-primary btn-lg px-5 py-3 rounded-pill shadow fw-bold">Kira Keputusan Ujian</button>
+        </div>
+    </form>
 
-            <div class="mb-4">
-                <h4 class="fw-semibold lh-base" id="question-text">Pernyataan soalan akan dipaparkan di sini...</h4>
-            </div>
-
-            <div class="quiz-options mb-4">
-                <input type="radio" name="quiz-ans" id="ans-ya" class="btn-radio" value="YA">
-                <label for="ans-ya" class="btn-label lbl-ya text-center">YA (Menggambarkan diri saya)</label>
-
-                <input type="radio" name="quiz-ans" id="ans-tidak" class="btn-radio" value="TIDAK">
-                <label for="ans-tidak" class="btn-label lbl-tidak text-center">TIDAK (Tidak menggambarkan diri
-                    saya)</label>
-            </div>
-
-            <div class="d-flex justify-content-between">
-                <button class="btn btn-outline-secondary px-4" id="btn-prev" onclick="prevQuestion()"
-                    disabled>Kembali</button>
-                <button class="btn btn-primary px-4 fw-bold" id="btn-next" onclick="nextQuestion()">Seterusnya</button>
+    <!-- Paparan Keputusan Card -->
+    <div id="resultCard" class="card card-quiz p-4 mb-5 d-none bg-white">
+        <h3 class="fw-bold text-success border-bottom pb-3 mb-4 text-center">📊 Profil Analisis Personaliti IPS</h3>
+        
+        <!-- Slip Pengesahan Calon -->
+        <div class="profile-display mb-4 shadow-sm">
+            <h6 class="text-dark fw-bold text-uppercase mb-3" style="font-size: 14px; letter-spacing: 0.5px;">📄 Slip Pengesahan Keputusan Calon</h6>
+            <div class="row g-3 text-sm">
+                <div class="col-md-6">
+                    <p class="mb-2"><strong>Nama Pelajar:</strong> <span id="resNama" class="text-primary fw-bold"></span></p>
+                    <p class="mb-0"><strong>No. Pendaftaran:</strong> <span id="resNoPend" class="text-primary fw-bold"></span></p>
+                </div>
+                <div class="col-md-6">
+                    <p class="mb-2"><strong>Jantina:</strong> <span id="resJantina" class="fw-semibold"></span></p>
+                    <p class="mb-0"><strong>Tarikh & Masa Selesai:</strong> <span id="resMasa" class="text-muted fw-semibold"></span></p>
+                </div>
             </div>
         </div>
 
-        <div id="view-results" class="card p-5 d-none">
-            <h3 class="fw-bold text-center mb-4 text-success">Keputusan & Analisis Mendalam</h3>
-
-            <div class="alert alert-info text-center mb-4">
-                <h5 class="mb-1 fw-bold" id="res-student-name">-</h5>
-                <p class="mb-0 small" id="res-student-matrix">-</p>
-            </div>
-
-            <h5 class="fw-bold mb-3">Taburan Skor:</h5>
-            <div class="mb-3">
-                <div class="d-flex justify-content-between small fw-bold mb-1"><span>Jiwa Merah (Dominan,
-                        Result-Oriented)</span><span id="score-merah-txt">0%</span></div>
-                <div class="progress">
-                    <div id="bar-merah" class="progress-bar bg-merah" style="width: 0%"></div>
-                </div>
-            </div>
-            <div class="mb-3">
-                <div class="d-flex justify-content-between small fw-bold mb-1"><span>Jiwa Kuning (Ceria, Kreatif,
-                        Sosial)</span><span id="score-kuning-txt">0%</span></div>
-                <div class="progress">
-                    <div id="bar-kuning" class="progress-bar bg-kuning" style="width: 0%"></div>
-                </div>
-            </div>
-            <div class="mb-3">
-                <div class="d-flex justify-content-between small fw-bold mb-1"><span>Jiwa Biru (Teliti, Sistematik,
-                        Logik)</span><span id="score-biru-txt">0%</span></div>
-                <div class="progress">
-                    <div id="bar-biru" class="progress-bar bg-biru" style="width: 0%"></div>
-                </div>
-            </div>
-            <div class="mb-4">
-                <div class="d-flex justify-content-between small fw-bold mb-1"><span>Jiwa Hijau (Sabar, Setia,
-                        Pendamai)</span><span id="score-hijau-txt">0%</span></div>
-                <div class="progress">
-                    <div id="bar-hijau" class="progress-bar bg-hijau" style="width: 0%"></div>
-                </div>
-            </div>
-
-            <h5 class="fw-bold mb-3 text-secondary">Analisis Personaliti & Profil PA:</h5>
-            <div id="dynamic-analysis-container" class="analysis-box mb-4 shadow-sm bg-light"></div>
-
-            <div class="no-print">
-                <button class="btn btn-success btn-lg w-100 fw-bold py-3 mb-2" onclick="copySummary()">📋 Salin Analisis
-                    Lengkap Untuk PA</button>
-                <button class="btn btn-primary btn-lg w-100 fw-bold py-3 mb-3" onclick="printReport()">📄 Cetak / Simpan
-                    Laporan PDF</button>
-                <button class="btn btn-outline-secondary w-100" onclick="window.location.reload()">Ambil Semula
-                    Kuiz</button>
-            </div>
+        <!-- Jadual Keputusan -->
+        <div class="table-responsive">
+            <table class="table table-hover table-bordered align-middle mb-0">
+                <thead class="table-dark text-center">
+                    <tr>
+                        <th style="width: 25%; padding: 12px;">Tret Personaliti</th>
+                        <th style="width: 18%;">Skor Mentah / Peratus</th>
+                        <th style="width: 15%;">Tahap</th>
+                        <th style="width: 42%;">Interpretasi Keputusan</th>
+                    </tr>
+                </thead>
+                <tbody id="resultTableBody"></tbody>
+            </table>
+        </div>
+        
+        <!-- Kotak Validiti Profil Sah/Tidak Sah -->
+        <div id="validityAlert" class="alert mt-4 rounded-3 border-0" role="alert"></div>
+        
+        <!-- Butang Cetak -->
+        <div class="text-center mt-4 no-print">
+            <button type="button" class="btn btn-success btn-lg px-4 rounded-pill shadow-sm fw-bold" onclick="window.print()">🖨️ Cetak / Simpan PDF Slip</button>
         </div>
     </div>
+</div>
 
-    <script>
-        const questions = [
-            { id: 1, type: "Merah", text: "Bila ada keputusan penting, saya mahu ambil alih dan putuskan segera." },
-            { id: 2, type: "Merah", text: "Saya lebih suka memimpin berbanding dipimpin." },
-            { id: 3, type: "Merah", text: "Saya percaya 'masa itu emas' dan benci buang masa." },
-            { id: 4, type: "Merah", text: "Saya suka cabaran besar kerana ia buat saya rasa hidup." },
-            { id: 5, type: "Merah", text: "Saya cepat marah bila orang lambat buat kerja." },
-            { id: 6, type: "Merah", text: "Saya lebih fokus pada hasil berbanding proses." },
-            { id: 7, type: "Merah", text: "Saya lebih suka buat tindakan segera daripada terlalu banyak berbincang." },
-            { id: 8, type: "Merah", text: "Saya suka menang dan benci kalah." },
-            { id: 9, type: "Merah", text: "Saya kecenderungan memberi arahan berbanding menerima." },
-            { id: 10, type: "Merah", text: "Saya selalu mahu jadi nombor satu." },
-            { id: 11, type: "Merah", text: "Saya berani ambil risiko walaupun orang lain takut." },
-            { id: 12, type: "Merah", text: "Saya cenderung keras bila bercakap." },
-            { id: 13, type: "Merah", text: "Saya lebih suka orang terus ke point berbanding berbunga-bunga." },
-            { id: 14, type: "Merah", text: "Saya suka kawal keadaan." },
-            { id: 15, type: "Merah", text: "Saya percaya saya boleh capai apa sahaja yang saya mahu." },
-            { id: 16, type: "Merah", text: "Saya tidak suka kelewatan." },
-            { id: 17, type: "Merah", text: "Saya lebih suka bertindak sendiri jika orang lain lambat." },
-            { id: 18, type: "Merah", text: "Saya tidak kisah jika orang kata saya garang." },
-            { id: 19, type: "Merah", text: "Saya suka orang hormat saya kerana ketegasan saya." },
-            { id: 20, type: "Merah", text: "Saya rasa puas bila berjaya mengawal sesuatu situasi." },
-            { id: 21, type: "Merah", text: "Saya lebih suka bekerja dengan cepat daripada perlahan." },
-            { id: 22, type: "Merah", text: "Saya percaya keberanian lebih penting daripada berhati-hati." },
-            { id: 23, type: "Merah", text: "Saya suka jadi ketua dalam kumpulan." },
-            { id: 24, type: "Merah", text: "Saya suka lihat result nyata." },
-            { id: 25, type: "Merah", text: "Saya mudah kecewa bila orang tidak ikut arahan saya." },
-            { id: 26, type: "Kuning", text: "Saya suka suasana yang meriah." },
-            { id: 27, type: "Kuning", text: "Saya suka jadi perhatian dalam kumpulan." },
-            { id: 28, type: "Kuning", text: "Saya cepat bosan bila kerja terlalu rutin." },
-            { id: 29, type: "Kuning", text: "Saya suka bercerita dan buat orang ketawa." },
-            { id: 30, type: "Kuning", text: "Saya suka cuba idea baru tanpa terlalu fikir risiko." },
-            { id: 31, type: "Kuning", text: "Saya rasa hidup perlu dinikmati dengan seronok." },
-            { id: 32, type: "Kuning", text: "Saya cenderung spontan dalam keputusan." },
-            { id: 33, type: "Kuning", text: "Saya suka aktiviti berkumpulan yang menyeronokkan." },
-            { id: 34, type: "Kuning", text: "Saya mudah lupa detail kerana fokus pada 'big picture'." },
-            { id: 35, type: "Kuning", text: "Saya suka warna, seni, and kreativiti." },
-            { id: 36, type: "Kuning", text: "Saya mudah terinspirasi dengan idea orang lain." },
-            { id: 37, type: "Kuning", text: "Saya percaya semua masalah ada jalan penyelesaian kreatif." },
-            { id: 38, type: "Kuning", text: "Saya suka buat kejutan pada orang lain." },
-            { id: 39, type: "Kuning", text: "Saya lebih suka bercakap daripada menulis." },
-            { id: 40, type: "Kuning", text: "Saya lebih suka 'fun' daripada 'serius'." },
-            { id: 41, type: "Kuning", text: "Saya cenderung jadi perancang acara sosial." },
-            { id: 42, type: "Kuning", text: "Saya suka bertemu orang baru." },
-            { id: 43, type: "Kuning", text: "Saya percaya hubungan lebih penting daripada peraturan." },
-            { id: 44, type: "Kuning", text: "Saya suka mula projek baru tapi susah konsisten." },
-            { id: 45, type: "Kuning", text: "Saya suka dipuji kerana karisma saya." },
-            { id: 46, type: "Kuning", text: "Saya lebih fokus pada peluang daripada masalah." },
-            { id: 47, type: "Kuning", text: "Saya mudah teralih perhatian." },
-            { id: 48, type: "Kuning", text: "Saya suka jadual fleksibel berbanding ketat." },
-            { id: 49, type: "Kuning", text: "Saya suka inspirasi datang tiba-tiba." },
-            { id: 50, type: "Kuning", text: "Saya percaya hidup tanpa seronok itu membosankan." },
-            { id: 51, type: "Biru", text: "Saya suka perkara detail dan fakta." },
-            { id: 52, type: "Biru", text: "Saya lebih suka kerja sistematik berbanding spontan." },
-            { id: 53, type: "Biru", text: "Saya rasa selesa bila ada peraturan yang jelas." },
-            { id: 54, type: "Biru", text: "Saya suka rancang sebelum bertindak." },
-            { id: 55, type: "Biru", text: "Saya tidak suka risiko tanpa analisis." },
-            { id: 56, type: "Biru", text: "Saya percaya kualiti lebih penting daripada kuantiti." },
-            { id: 57, type: "Biru", text: "Saya lebih suka dokumen hitam putih daripada cakap kosong." },
-            { id: 58, type: "Biru", text: "Saya rasa lebih selesa bila kerja ikut SOP." },
-            { id: 59, type: "Biru", text: "Saya suka buat 'checklist' untuk semua perkara." },
-            { id: 60, type: "Biru", text: "Saya cerewet bila perkara tidak tepat." },
-            { id: 61, type: "Biru", text: "Saya suka buat kajian sebelum beli atau buat sesuatu." },
-            { id: 62, type: "Biru", text: "Saya percaya fakta lebih penting daripada emosi." },
-            { id: 63, type: "Biru", text: "Saya suka kerja yang teratur." },
-            { id: 64, type: "Biru", text: "Saya tidak suka kejutan yang tak dirancang." },
-            { id: 65, type: "Biru", text: "Saya suka ikut standard tinggi." },
-            { id: 66, type: "Biru", text: "Saya suka kira risiko sebelum buat keputusan." },
-            { id: 67, type: "Biru", text: "Saya percaya peraturan perlu dipatuhi." },
-            { id: 68, type: "Biru", text: "Saya lebih suka jawapan logik daripada cerita kosong." },
-            { id: 69, type: "Biru", text: "Saya percaya disiplin membawa kejayaan." },
-            { id: 70, type: "Biru", text: "Saya tidak suka orang main-main ketika bekerja." },
-            { id: 71, type: "Biru", text: "Saya suka kerja siap sempurna." },
-            { id: 72, type: "Biru", text: "Saya rasa terganggu bila orang cuai." },
-            { id: 73, type: "Biru", text: "Saya cenderung berhati-hati dalam segala hal." },
-            { id: 74, type: "Biru", text: "Saya suka angka, data, dan statistik." },
-            { id: 75, type: "Biru", text: "Saya lebih suka hasil tepat daripada cepat." },
-            { id: 76, type: "Hijau", text: "Saya suka suasana damai dan tenang." },
-            { id: 77, type: "Hijau", text: "Saya lebih suka elak konflik daripada berdebat." },
-            { id: 78, type: "Hijau", text: "Saya suka membantu orang lain." },
-            { id: 79, type: "Hijau", text: "Saya lebih suka mendengar daripada bercakap." },
-            { id: 80, type: "Hijau", text: "Saya cenderung mengalah demi harmoni." },
-            { id: 81, type: "Hijau", text: "Saya setia pada hubungan." },
-            { id: 82, type: "Hijau", text: "Saya percaya sabar kunci kejayaan." },
-            { id: 83, type: "Hijau", text: "Saya lebih suka proses perlahan tapi stabil." },
-            { id: 84, type: "Hijau", text: "Saya tidak suka perubahan mendadak." },
-            { id: 85, type: "Hijau", text: "Saya selesa bila rutin harian teratur." },
-            { id: 86, type: "Hijau", text: "Saya cenderung sensitif pada perasaan orang lain." },
-            { id: 87, type: "Hijau", text: "Saya lebih suka jaga hati orang berbanding tegakkan pendapat." },
-            { id: 88, type: "Hijau", text: "Saya suka kerja berpasukan tapi bukan sebagai ketua." },
-            { id: 89, type: "Hijau", text: "Saya lebih suka jadi pendamai dalam konflik." },
-            { id: 90, type: "Hijau", text: "Saya tenang walau orang lain panik." },
-            { id: 91, type: "Hijau", text: "Saya lebih suka kerja konsisten berbanding berubah-ubah." },
-            { id: 92, type: "Hijau", text: "Saya rasa lebih bahagia bila semua orang gembira." },
-            { id: 93, type: "Hijau", text: "Saya tidak suka tekanan atau paksaan." },
-            { id: 94, type: "Hijau", text: "Saya lebih suka mendukung orang lain daripada bersaing." },
-            { id: 95, type: "Hijau", text: "Saya menghargai kesetiaan dalam persahabatan." },
-            { id: 96, type: "Hijau", text: "Saya suka hubungan jangka panjang." },
-            { id: 97, type: "Hijau", text: "Saya lebih suka kestabilan daripada kejutan." },
-            { id: 98, type: "Hijau", text: "Saya mudah puas hati dengan apa yang ada." },
-            { id: 99, type: "Hijau", text: "Saya percaya hidup perlu sederhana." },
-            { id: 100, type: "Hijau", text: "Saya lebih suka kasih sayang daripada kuasa." }
-        ];
+<!-- Mod Luar Talian (Offline JS Bundle) -->
+<script src="js/bootstrap.bundle.min.js"></script>
 
-        let currentIndex = 0;
-        let userAnswers = {};
-        let studentData = { name: "", matrix: "" };
-        let finalNarrativeOutput = "";
+<script>
+// Data 160 Item rasmi daripada dokumen
+const rawQuestions = [
+    "Selesa memberitahu kawan-kawan mengenai apa-apa sahaja yang ada dalam fikiran saya.",
+    "Lebih suka bekerja dengan idea-idea dari bekerja dengan data dan benda.",
+    "Suka melakukan sesuatu mengikut cara saya sendiri dari mengikut struktur yang telah ditetapkan.",
+    "Merasa selamat bila saya tahu orang yang saya percayai berada di samping saya.",
+    "Suka menghadiri majlis-majlis kenduri dan perkahwinan.",
+    "Suka membuat kritikan yang membina mengenai apa-apa sahaja bahan yang saya baca.",
+    "Lebih selesa tinggal di kawasan yang tidak mempunyai ramai jiran tetangga.",
+    "Sukakan suasana kehidupan yang berubah-ubah.",
+    "Tidak mudah kecewa apabila berhadapan dengan masalah-masalah rumit.",
+    "Selalu mengelak daripada bertanya kerana takut akan salah.",
+    "Mempunyai keinginan supaya orang lain menganggap diri saya sebagai pemimpin.",
+    "Menolong sedaya upaya kawan-kawan yang menghadapi masalah.",
+    "Mengharapkan sanjungan dari kawan-kawan untuk mengelakkan diri dari rasa tertekan.",
+    "Suka kepada kerja-kerja yang mempunyai struktur yang jelas.",
+    "Mengharapkan supaya orang lain menganggap saya sebagai seorang yang amat berjaya.",
+    "Setahu saya, saya tidak pernah meradang pada sesiapa.",
+    "Selesa meminta pertolongan dari kawan-kawan dan ahli-ahli professional bila menghadapi masalah.",
+    "Memikirkan secara kritikal setiap perkara yang saya buat dan lihat.",
+    "Memikirkan sendiri cara-cara untuk menyelesaikan masalah yang saya hadapi.",
+    "Mengelak dari memperkatakan perkara-perkara yang boleh menyebabkan orang lain marah.",
+    "Suka berucap semasa berada di dalam kumpulan yang besar.",
+    "Suka memikirkan masalah-masalah yang rumit dan mencabar.",
+    "Seringkali memendamkan perasaan saya agar tidak diketahui oleh orang lain.",
+    "Tidak suka terikat dengan jadual yang ketat untuk aktiviti-aktiviti masa lapang.",
+    "Selalu tidur lewat untuk menyelesaikan kerja-kerja yang telah dimulakan.",
+    "Merasa kecewa bila memikirkan diri saya tidak berupaya mengawal keadaan.",
+    "Selalu membuat keputusan-keputusan penting bersendirian tanpa mengharapkan bantuan orang lain.",
+    "Tidak sampai hati melihat orang lain dihukum walaupun ianya telah diadili.",
+    "Ingin supaya orang lain bersimpati dengan masalah hidup yang saya alami.",
+    "Suka melakukan sesuatu kerja dengan kemas dan teratur.",
+    "Beranggapan adalah penting mempunyai pekerjaan di mana orang lain tidak berupaya melakukannya.",
+    "Saya tidak pernah mengumpat tentang diri seseorang.",
+    "Selesa meminta kembali barang-barang yang telah dipinjam oleh kawan.",
+    "Berminat membaca buku-buku bercorak akademik, falsafah dan psikologi.",
+    "Akan menghadiri sesuatu majlis jika saya rasa ingin berbuat demikian.",
+    "Selalu memihak kepada kumpulan yang mendapat suara majority.",
+    "Percaya bahawa diri saya adalah seorang yang peramah dan mudah mesra.",
+    "Lebih selesa berdampingan dengan orang yang intelek berbanding dengan orang yang praktikal.",
+    "Jarang bercakap di dalam sesuatu sesi perbualan atau perbincangan.",
+    "Merasa seakan-akan berminat dengan semua perkara.",
+    "Akan menyelesaikan sesuatu kerja sebelum memulakan kerja-kerja yang lain.",
+    "Percaya bahawa orang lain membuat sesuatu kerja lebih baik daripada saya.",
+    "Lebih suka menjadi ketua daripada menjadi pengikut.",
+    "Sedia memberi pertolongan kepada orang lain tanpa mengira pertolongan itu dihargai atau tidak.",
+    "Selalu menceritakan masalah-masalah peribadi saya kepada orang lain.",
+    "Suka kepada aktiviti-aktiviti yang memerlukan perhatian dan tumpuan yang terperinci.",
+    "Mencuba bersungguh-sungguh dalam melakukan apa sahaja kerja.",
+    "Saya tidak pernah memecahkan rahsia kawan-kawan saya.",
+    "Mudah melenting apabila kerja yang saya lakukan tidak menjadi.",
+    "Berminat untuk mencipta idea-idea dan teori-teori baru yang berhubung dengan manusia.",
+    "Tidak🧼 mengharapkan orang lain membantu menyelesaikan kerja-kerja saya.",
+    "Suka menerima pimpinan orang lain.",
+    "Mudah memulakan perbualan dengan orang-orang yang belum saya kenali.",
+    "Suka menyelesaikan masalah-masalah yang dihadapi melalui kajian dan penyelidikan.",
+    "Mengelak daripada bercakap dengan orang lain melainkan jika ditegur terlebih dahulu.",
+    "Merasa bosan bila tiada kerja-kerja baru yang boleh dibuat.",
+    "Akan meneruskan kerja-kerja yang susah walaupun peluang untuk berjaya adalah tipis.",
+    "Rasa tidak puas hati dengan apa yang telah saya capai dan perolehi sehingga kini.",
+    "Suka membuat keputusan untuk kumpulan.",
+    "Selalu meminjamkan barang-barang yang saya sayangi kepada kawan-kawan yang memerlukan.",
+    "Selalu mengharapkan belaian kasih sayang dan perhatian daripada orang lain.",
+    "Ada jadual makan dan tidur yang tetap untuk setiap hari.",
+    "Suka menerima hadiah-hadiah dan anugerah-anugerah bagi setiap pencapaian cemerlang yang saya perolehi.",
+    "Saya sentiasa bersetuju dengan pendapat ibu bapa saya.",
+    "Akan berterus terang menyatakan tingkah lakunya telah menyakiti hati saya.",
+    "Suka menganalisis personaliti individu yang saya temui.",
+    "Tidak suka dikawal oleh individu yang mempunyai autoriti.",
+    "Tidak akan melanggar peraturan yang telah ditetapkan walaupun saya tidak bersetuju dengan peraturan itu.",
+    "Cenderung bercakap lebih banyak dari orang lain apabila berada di dalam sesuatu kumpulan.",
+    "Suka melibatkan diri dalam perbincangan mengenai idea-idea yang abstrak.",
+    "Suka menghabiskan waktu petang seorang diri dari berbual dan bermain dengan kawan-kawan.",
+    "Selalu mengubah program dan aktiviti yang telah saya rancangkan.",
+    "Selalu bekerja dalam suatu jangka masa yang panjang tanpa mudah merasa letih dan jemu.",
+    "Rasa bersalah terhadap beberapa perkara buruk yang telah saya lakukan pada masa dahulu.",
+    "Akan mengambil alih tugas kepimpinan apabila suasana berada di dalam keadaan tertekan.",
+    "Gembira menghabiskan sebahagian daripada masa saya membantu menyelesaikan masalah-masalah social.",
+    "Merasa perlu mencurahkan perasaan yang terkandung di dalam hati saya kepada kawan-kawan.",
+    "Menyusun idea dan pemikiran saya dengan cermat sebelum memulakan perbualan.",
+    "Berusaha bersungguh-sungguh untuk mencapai kemenangan dalam apa-apa sahaja aktiviti yang bercorak pertandingan.",
+    "Saya tidak tersinggung apabila ditegur oleh kawan-kawan.",
+    "Selesa bertanya apabila arahan yang diberikan oleh ketua kurang jelas.",
+    "Suka melibatkan diri dalam perbincangan yang berkaitan dengan falsafah hidup masyarakat yang ideal.",
+    "Suka melakukan kerja-kerja yang melibatkan arahan, persetujuan dan pendapat orang lain.",
+    "Meminta pendapat and persetujuan orang lain sebelum memulakan sesuatu pekerjaan.",
+    "Suka kepada aktiviti-aktiviti yang melibatkan orang lain.",
+    "Selalu menghabiskan masa dalam perpustakaan membaca buku-buku yang bercorak akademik.",
+    "Suka menyendiri melayan fikiran.",
+    "Selesa dalam menghadapi situasi-situasi baru.",
+    "Jarang menangguhkan kerja yang telah diberikan kepada saya walaupun saya tidak suka.",
+    "Merasa diri saya gagal bila orang lain membuat kerja lebih baik daripada saya.",
+    "Bercita-cita menjadi pemimpin sesebuah kelab atau organisasi.",
+    "Ingin bergiat cergas dalam persatuan yang bertanggungjawab membantu individu yang kurang bernasib baik.",
+    "Selalu meminta kepastian orang lain bahawa apa yang saya buat dan katakan adalah betul.",
+    "Sentiasa menjaga ruang tempat kerja saya supaya kelihatan bersih dan kemas.",
+    "Melihat diri saya sebagai seorang yang bercita-cita tinggi.",
+    "Saya tidak pernah berselisih faham dengan sesiapa.",
+    "Akan terus bertanya sehingga saya berpuas hati dengan jawapan yang diberikan.",
+    "Selalu memikirkan jalan-jalan penyelesaian kepada bermacam-macam masalah social, politik dan ekonomi.",
+    "Melakukan sesuatu mengikut cara saya sendiri tanpa memikirkan apa orang lain akan kata.",
+    "Lebih banyak bertolak ansur mengenai sesuatu perkara berbanding dengan orang lain.",
+    "Selesa bercakap dengan seseorang walaupun bertemu buat kali primera.",
+    "Suka menulis ulasan kritikal mengenai buku-buku dan artikel-artikel bercorak akademik yang saya baca.",
+    "Merasa gugup bercakap di khalayak ramai.",
+    "Tidak suka tinggal di sesuatu tempat dalam satu jangka masa yang lama.",
+    "Akan meneruskan kerja-kerja yang menghadapi kebuntuan, walaupun orang lain telah menarik diri.",
+    "Merasakan bahawa kehidupan saya adalah tidak mengembirakan.",
+    "Selalu mempengaruhi orang lain supaya menerima pendapat saya.",
+    "Percaya bahawa menoleh orang lain adalah sama penting dengan menolong diri saya.",
+    "Rasa sedih menghadapi masalah-masalah peribadi bersendirian tanpa sokongan dari kawan-kawan.",
+    "Merancang dengan teliti matlamat yang ingin saya capai di masa akan datang.",
+    "Merasakan bahawa kejayaan orang lain selalu mendorong saya untuk mencuba dengan lebih bersungguh-sungguh.",
+    "Sejarah kehidupan saya sentiasa menyeronokkan dan mengembirakan.",
+    "Lebih selesa membuat kerja-kerja yang telah saya rancang dari membuat kerja yang disuruh oleh orang lain.",
+    "Berminat mencari sebab musabab mengenai tingkah laku dan permasalahan manusia.",
+    "Selalu bertindak mengikut keyakinan diri.",
+    "Merasa perlu bergantung kepada individu yang saya percayai bagi membentuk nilai-nilai hidup saya.",
+    "Lebih selesa berinteraksi dengan individu yang tidak saya kenali dari duduk seorang diri.",
+    "Sering memikirkan sebab-sebab berlakunya masalah di dunia ini serta jalan penyelesaiannya.",
+    "Selalu merasa bimbang bila bertemu dengan orang yang belum saya kenali.",
+    "Suka membuat sesuatu kerja hanya disebabkan ianya berbeza dari yang lain.",
+    "Akan menyelesaikan segala tugas yang diamanahkan kepada saya walaupun saya terpaksa bekerja lebih masa.",
+    "Merasakan diri saya patut dihukum kerana telah melakukan sesuatu yang salah.",
+    "Suka kepada aktiviti-aktiviti kumpulan di mana saya bertindak sebagai ketua.",
+    "Mudah mesra dan mudah membina persahabatan dengan orang lain.",
+    "Merasa kecewa apabila orang lain tidak menghargai saya.",
+    "Merancang semua aktiviti-aktiviti supaya ia dapat dijalankan dengan lancar.",
+    "Mempunyai keinginan yang tinggi untuk lebih berjaya daripada orang lain.",
+    "Walaupun rakan-rakan selalu membuat saya ternanti-nanti, saya tidak pernah marah.",
+    "Agak mudah marah berbanding rakan-rakan saya tang lain.",
+    "Memperuntukkan masa yang agak banyak bagi memikirkan masalah-masalah rumit yang perlu diselesaikan.",
+    "Percaya yang saya mempunyai hak untuk menentukan sendiri apa yang ingin saya lakukan.",
+    "Lebih suka meminta nasihat dari orang lain daripada cuba menyelesaikan masalah saya sendiri.",
+    "Menganggap diri saya sebagai seorang yang mudah untuk didampingi.",
+    "Merasakan diri saya lebih berkebolehan membuat sesuatu kerja berbanding dengan kawan-kawan saya yang lain.",
+    "Merasa amat sukar memberitahu orang lain mengenai diri saya.",
+    "Ingin mencuba sesuatu sekurang-kurangnya sekali.",
+    "Bila saya membuat sesuatu keputusan, jarang sekali saya akan mengubahnya.",
+    "Percaya bahawa diri saya mempunyai lebih banyak masalah peribadi dri orang lain.",
+    "Gembira jika saya terpilih untuk memegang jawatan yang mempunyai autoriti.",
+    "Percaya bahawa kebanyakkan orang yang saya temui boleh menjadi kawan kepada saya.",
+    "Ingin supaya diri saya difahami and diterima oleh orang lain.",
+    "Bekerja lebih efektif mengikut jadual yang telah dirancang terlebih dahulu.",
+    "Suka mengisi masa lapang dengan aktiviti-aktiviti dan kerja-kerja yang mencabar.",
+    "Saya tidak pernah bosan melakukan kerja yang berulang-ulang.",
+    "Suka kepada perdebatan yang hangat tidak kira sama ada saya menang atau kalah.",
+    "Suka membaca buku-buku yang boleh membantu saya mengenali diri dengan lebih baik.",
+    "Berpendapat bahawa apa yang betul dan apa yang salah adalah ditentukan oleh diri saya sendiri.",
+    "Tidak akan memulakan sesuatu kerja bila saya dapati orang lain tidak berminat untuk melakukannya.",
+    "Mempunyai ramai sahabat dan kenalan.",
+    "Suka berbincang mengenai konsep-konsep and idea-idea.",
+    "Agak mengelak situasi-situasi yang memaksa saya berhubung dan berinteraksi dengan orang ramai.",
+    "Merasa bosan hidup di dalam keadaan yang stable di sepanjang masa tanpa perubahan.",
+    "Tidak suka membiarkan sesuatu kerja terbengkalai tanpa mencari jalan penyelesaiannya segera.",
+    "Takut akan kecewa dalam mengharungi kehiupan.",
+    "Akan memilih pekerjaan di mana saya mempunyai tanggungjawab penuh untuk menyelia.",
+    "Suka melawat kawan-kawan dan jiran-jiran yang sakit.",
+    "Akan meminta pertolongan kawan-kawan yang lain apabila menghadapi kebuntuan.",
+    "Rasa kecewa bila ada sesuatu yang mengganggu perjalanan rancangan saya.",
+    "Ingin diiktiraf sebagai seorang yang berpengaruh.",
+    "Saya tidak akan cemburu walaupun kekasih atau orang yang saya sayangi bermesra dengan orang lain."
+];
 
-        function startQuiz() {
-            const nameInput = document.getElementById("student-name").value.trim();
-            const matrixInput = document.getElementById("student-matrix").value.trim();
+const traitsConfig = [
+    { 
+      acronym: "AGR", 
+      name: "Agresif", 
+      desc: { 
+        R: "Skor rendah (1-40%) menunjukkan anda adalah seorang yang pasif. Dalam kebanyakkan hal anda membenarkan orang memanipulasi diri dan perasaan anda.",
+        S: "Skor sederhana (40-70%) menunjukkan anda adalah seorang yang asertif atau mempunyai ketegasan diri. Dalam kebanyakkan hal, anda selalunya menuntut hak anda tetapi dalam masa yang sama hati dan perasaan orang lain anda jaga.",
+        T: "Skor tinggi (70-99%) menunjukkan anda adalah seorang individu yang agresif. Anda suka mengkritik orang lain. Dalam kebanyakkan hal, hati dan perasaan orang lain bukanlah merupakan tumpuan anda, yang penting ialah hajat dan matlamat anda tercapai."
+      } 
+    },
+    { 
+      acronym: "ANA", 
+      name: "Analitikal", 
+      desc: { 
+        R: "Skor rendah (1-40%) menunjukkan anda adalah seorang yang kurang atau tidak berminat dengan perkara-perkara yang memerlukan anda untuk membuat analisis. Anda adalah individu yang praktikal. Ketika berinteraksi dengan orang lain, anda tidak cuba membaca yang tersirat.",
+        S: "Skor sederhana (40-70%) menunjukkan yang ciri analitikal anda adalah sederhana. Minat anda untuk menganalisis adalah di tahap sederhana.",
+        T: "Skor tinggi (70-99%) menunjukkan anda adalah seorang yang sensitive kepada persekitaran, suka menganalisis orang lain, diri sendiri mahupun situasi. Anda suka membuat pemerhatian, penyelidikan dan analisis."
+      } 
+    },
+    { 
+      acronym: "AUT", 
+      name: "Autonomi", 
+      desc: { 
+        R: "Skor rendah (1-40%) pula menunjukkan anda lebih suka menerima arahan orang lain dan struktur social yang memerlukan keakuran.",
+        S: "Skor sederhana (40-70%) menunjukkan cirri-ciri autonomi anda adalah di tahap sederhana.",
+        T: "Skor tinggi (70-99%) menunjukkan anda sukakan kebebasan sepenuhnya dalam segala tindakan serta dapat mengawal dan menentukan aktiviti-aktiviti seharian."
+      } 
+    },
+    { 
+      acronym: "BSD", 
+      name: "Bersandar", 
+      desc: { 
+        R: "Skor rendah (1-40%) menunjukkan yang anda adalah individu yang suka berdikari. Dalam membuat sesuatu keputusan dan melakukan sesuatu aktiviti, anda selalunya tidak bergantung kepada orang lain.",
+        S: "Skor sederhana (40-70%) menggambarkan tahap pergantungan anda di tahap sederhana.",
+        T: "Skor tinggi (70-99%) menunjukkan anda suka bergantung kepada orang lain. Dalam membuat sesuatu keputusan, anda selalunya mengharapkan pendapat dan nasihat daripada orang lain terutama yang individu mempunyai autoriti. Anda selalu meminta orang lain menunjukkan arah yang harus anda tuju."
+      } 
+    },
+    { 
+      acronym: "EKS", 
+      name: "Ekstrovert", 
+      desc: { 
+        R: "Skor rendah (1-40%) menunjukkan anda adalah seorang individu yang kurang atau tidak social. Anda selalu mengelak untuk berinteraksi dalam kumpulan besar dan lebih selesa berada dalam kumpulan kecil. Anda lebih selesa kepada suasana kerja bersendirian atau satu sama satu.",
+        S: "Skor sederhana (40-70%) menunjukkan yang anda mempunyai kedua-dua cirri social and tidak social. Umumnya tahap social anda adalah sederhana.",
+        T: "Skor tinggi (70-99%) menunjukkan anda adalah individu yang social. Anda suka berinteraksi dan dikelilingi oleh orang ramai di samping merasa tidak selesa duduk bersendirian."
+      } 
+    },
+    { 
+      acronym: "ITL", 
+      name: "Intelektual", 
+      desc: { 
+        R: "Skor rendah (1-40%) menunjukkan anda merasa tidak selesa dengan perkara-perkara yang bersifat teoritikal. Anda lebih berminat dan selesa dengan kerja-kerja yang berstruktur, praktikal dan pragmatic. Kerja yang dipilih selalunya adalah kerja-kerja berkemahiran.",
+        S: "Skor sederhana (40-70%) menunjukkan cirri-ciri intelektual anda berada di tahap sederhana.",
+        T: "Skor tinggi (70-99%) menunjukkan anda suka aktiviti yang memberi cabaran dari segi intelektual. Anda merasa puas dengan aktiviti-aktiviti keilmuan tetapi tidak puas dengan aktiviti-aktiviti yang berulang-ulang."
+      } 
+    },
+    { 
+      acronym: "INT", 
+      name: "Introvert", 
+      desc: { 
+        R: "Skor rendah (1-40%) menunjukkan anda adalah individu yang suka melibatkan diri dalam perhubungan interpersonal dan suka berada di kalangan orang ramai. Anda adalah seorang yang social.",
+        S: "Skor sederhana (40-70%) menunjukkan cirri-ciri social anda adalah di tahap sederhana iaitu tidak terlalu tinggi dan tidak terlalu rendah.",
+        T: "Skor tinggi (70-99%) menunjukkan anda adalah individu yang tidak social dan suka mengelak situasi-situasi yang memaksa anda berkomunikasi. Anda lebih selesa dengan setting kerja bersendirian atau satu sama satu."
+      } 
+    },
+    { 
+      acronym: "KPL", 
+      name: "Kepelbagaian", 
+      desc: { 
+        R: "Skor rendah (1-40%) menunjukkan anda lebih sukakan kepada situasi-situasi pekerjaan yang stabil dan selamat. Anda tidak selesa dengan situasi-situasi dan pengalaman-pengalaman baru.",
+        S: "Skor sederhana (40-70%) menunjukkan cirri-ciri kepelbagaian anda adalah di tahap sederhana.",
+        T: "Skor tinggi (70-99%) menunjukkan anda dapat menghayati situasi-situasi yang dapat memberikan peluang-peluang untuk pengalaman-pengalaman baru. Anda suka kepada perubahan dan selalunya suka mencuba sesuatu yang baru. anda adalah seorang yang adventure."
+      } 
+    },
+    { 
+      acronym: "THN", 
+      name: "Ketahanan", 
+      desc: { 
+        R: "Skor rendah (1-40%) menunjukkan anda kurang atau tiada ketahanan dari segi fizikal, mental dan emosi. Anda mudah mengenepikan sesuatu jika dirasakan tidak bernilai, cepatbosan dan lebih mendapat kepuasan dari kerja-kerja kreatif atau yang berkaitan dengan orang ramai.",
+        S: "Skor sederhana (40-70%) menunjukkan cirri-ciri ketahanan anda adalah di tahap sederhana.",
+        T: "Skor tinggi (99-70%) menunjukkan anda adalah individu yang mempunyai ketahanan dari segi fizikal, mental dan emosi. Anda akan menghabiskan semua tugas-tugas yang telah dimulakan dan tidak akan berhenti separuh jalan. Anda sangat bermotivasi dalam melakukan sesuatu."
+      } 
+    },
+    { 
+      acronym: "KRD", 
+      name: "Kritik-Diri", 
+      desc: { 
+        R: "Individu yang mendapat skor rendah iaitu antara 1-30% biasanya menganggap diri mereka sentiasa betul dan yang bersalah adalah orang lain.",
+        S: "Skor 40-50% biasanya dikaitkan dengan individu yang stabil daripada segi emosi dan psikologinya. (asertif)",
+        T: "Skor 60-99% menunjukkan individu yang bermasalah. Skor yang tinggi ini selalunya dikaitkan dengan individu selalu merasa rendah diri, bimbang, rasa bersalah terhadap apa yang telah dilakukannya atau tidak percaya yang ia telah mencapai sesuatu dengan jayanya."
+      } 
+    },
+    { 
+      acronym: "MGL", 
+      name: "Mengawal", 
+      desc: { 
+        R: "Skor rendah (1-40%) menunjukkan anda lebih selesa dipimpin daripada memimpin. Kerja utama yang berkaitan ialah setiausaha, pramugari, akauntan, ahli biologi dan lain-lain.",
+        S: "Skor sederhana (40-70%) menunjukkan cirri-ciri mengawal and kepimpinan anda aalah di tahap sederhana.",
+        T: "Skor tinggi (70-99%) menunjukkan anda adalah individu yang suka mengawal dan memimpin orang lain. Anda lebih suka memimpin daripada dipimpin. Selalunya memilih kerjaya yang berkaitan dengan kepimpinan seperti pengurus, pentadbir awam, pegawai tentera, peguam, ahli politik dan lain-lain."
+      } 
+    },
+    { 
+      acronym: "TTLG", 
+      name: "Menolong", 
+      desc: { 
+        R: "Skor rendah (1-40%) menunjukkan anda tidak suka terlibat secara emosi dengan orang lain. Individu lebih memfokus kepada diri sendiri.",
+        S: "Skor sederhana (40-70%) menunjukkan cirri-ciri menolong anda adalah di tahap sederhana.",
+        T: "Skor tinggi (70-99%) menunjukkan anda adalah individu yang mempunyai keinginan untuk mencurahkan simpati, kasih sayang, memberi bantuan dan membuat kebaikan dan kebajikan kepada orang lain."
+      } 
+    },
+    { 
+      acronym: "SOK", 
+      name: "Sokongan", 
+      desc: { 
+        R: "Skor rendah (1-40%) menunjukkan anda tidak suka bergantung secara emosi kepada orang lain.",
+        S: "Skor sederhana (40-70%) menunjukkan cirri-iri sokongan anda berada di tahap sederhana.",
+        T: "Skor tinggi (70-99%) menunjukkan anda adalah individu yang mempunyai keinginan untuk dikasihi, difahami dan mendapat simpati. Kombinasi dengan skor rendah untuk trait personality menolong menunjukkan anda adalah individu yang sangat mementingkan diri."
+      } 
+    },
+    { 
+      acronym: "STR", 
+      name: "Struktur", 
+      desc: { 
+        R: "Kor rendah (1-40%) menunjukkan anda lebih suka kepada aktiviti-aktiviti yang tidak berstruktur dan tidak berulang-ulang.",
+        S: "Skor sederhana (40-70%) menunjukkan cirri-ciri personality struktur anda berada di tahap sederhana.",
+        T: "Skor tinggi (70-99%) menunjukkan anda adalah individu yang suka kepada perkara-perkara berstruktur, rutin dan terperinci. Lebih gemarkan kepada kerjaya-kerjaya yang memerlukan kekemasan, peraturan, ketelitian dan berulang-ulang."
+      } 
+    },
+    { 
+      acronym: "PCP", 
+      name: "Pencapaian", 
+      desc: { 
+        R: "Skor rendah (1-40%) menunjukkan individu yang rendah motivasinya dan tidak begitu kisah tentang peranan status dan kuasa dalam kerjayanya.",
+        S: "Skor sederhana (40-70%) menunjukkan motivasi anda berada di tahap sederhana.",
+        T: "Skor tinggi (70-99%) menunjukkan anda adalah individu yang sangat bermotivasi dan suka bersaing dalam mencapai sesuatu matlamat."
+      } 
+    },
+    { 
+      acronym: "TPU", 
+      name: "Penipuan", 
+      desc: { 
+        R: "Profil jawapan yang diberikan adalah boleh dipercayai dan mencerminkan kejujuran yang wajar.",
+        T: "Skor melebihi 50% menunjukkan responden cenderung untuk tidak jujur dalam memberikan jawapan dan dengan itu profil yang diperolehi adalah tidak boleh dipercayai."
+      } 
+    }
+];
 
-            if (!nameInput || !matrixInput) {
-                alert("Sila isi Nama dan No. Matriks terlebih dahulu.");
-                return;
-            }
+// Jana UI Soalan Dinamik (Gaya Segmented Pills Premium)
+const container = document.getElementById('questionsContainer');
+rawQuestions.forEach((q, index) => {
+    const qNum = index + 1;
+    const div = document.createElement('div');
+    div.id = `box_q${qNum}`;
+    div.className = 'row question-box align-items-center mx-0';
+    div.innerHTML = `
+        <div class="col-md-9 py-1 text-secondary-emphasis">
+            <span class="fw-bold text-primary me-2">${qNum}.</span> ${q}
+        </div>
+        <div class="col-md-3 py-1">
+            <div class="opt-container">
+                <input type="radio" class="btn-check" name="q${qNum}" id="q${qNum}_y" value="1" onclick="updateProgress(${qNum})">
+                <label class="opt-label opt-label-ya" for="q${qNum}_y">YA</label>
+                
+                <input type="radio" class="btn-check" name="q${qNum}" id="q${qNum}_n" value="0" onclick="updateProgress(${qNum})">
+                <label class="opt-label opt-label-tidak" for="q${qNum}_n">TIDAK</label>
+            </div>
+        </div>
+    `;
+    container.appendChild(div);
+});
 
-            studentData.name = nameInput;
-            studentData.matrix = matrixInput;
+function updateProgress(qNum) {
+    if(qNum) {
+        document.getElementById(`box_q${qNum}`).classList.remove('unanswered-highlight');
+    }
+    const answered = document.querySelectorAll('input[type="radio"]:checked').length;
+    const percent = (answered / 160) * 100;
+    document.getElementById('progressBar').style.width = percent + '%';
+    document.getElementById('progressText').innerText = `Kemajuan: ${answered} / 160 Soalan Dijawab`;
+}
 
-            document.getElementById("view-onboarding").classList.add("d-none");
-            document.getElementById("view-quiz").classList.remove("d-none");
-            renderQuestion();
+function isiSemula() {
+    if(confirm("Adakah anda pasti mahu mengosongkan semua jawapan?")) {
+        for (let i = 1; i <= 160; i++) {
+            const rY = document.getElementById(`q${i}_y`);
+            const rN = document.getElementById(`q${i}_n`);
+            if (rY) rY.checked = false;
+            if (rN) rN.checked = false;
+            document.getElementById(`box_q${i}`).classList.remove('unanswered-highlight');
         }
+        updateProgress();
+        document.getElementById('resultCard').classList.add('d-none');
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+}
 
-        function renderQuestion() {
-            const currentQ = questions[currentIndex];
+// Logik Pengiraan Utama IPS
+document.getElementById('ipsForm').addEventListener('submit', function(e) {
+    e.preventDefault();
+    
+    const namaInput = document.getElementById('inputNama');
+    const noPendInput = document.getElementById('inputNoPend');
+    const jantinaInput = document.getElementById('inputJantina');
 
-            document.getElementById("question-counter").innerText = `Soalan ${currentIndex + 1} daripada 100`;
-            document.getElementById("category-badge").innerText = `Jiwa ${currentQ.type}`;
+    if(!namaInput.value || !noPendInput.value || !jantinaInput.value) {
+        alert("Sila lengkapkan bahagian Maklumat Calon terlebih dahulu.");
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+        return;
+    }
 
-            const typeLower = currentQ.type.toLowerCase();
-            let badgeClass = "badge ";
-            if (typeLower === 'kuning') badgeClass += "bg-warning text-dark";
-            else if (typeLower === 'merah') badgeClass += "bg-danger";
-            else if (typeLower === 'biru') badgeClass += "bg-primary";
-            else badgeClass += "bg-success";
-
-            document.getElementById("category-badge").className = badgeClass;
-            document.getElementById("question-text").innerText = currentQ.text;
-
-            const progressPercent = ((currentIndex + 1) / questions.length) * 100;
-            document.getElementById("quiz-progress").style.width = `${progressPercent}%`;
-
-            // Reset radio buttons dahulu
-            document.getElementById("ans-ya").checked = false;
-            document.getElementById("ans-tidak").checked = false;
-
-            // Semak jika soalan ini sudah pernah dijawab sebelum ini (kes butang "Kembali")
-            if (userAnswers[currentIndex]) {
-                if (userAnswers[currentIndex] === "YA") document.getElementById("ans-ya").checked = true;
-                if (userAnswers[currentIndex] === "TIDAK") document.getElementById("ans-tidak").checked = true;
-            }
-
-            document.getElementById("btn-prev").disabled = currentIndex === 0;
-            document.getElementById("btn-next").innerText = currentIndex === questions.length - 1 ? "Hantar" : "Seterusnya";
+    let soalanTertinggal = [];
+    for(let i = 1; i <= 160; i++) {
+        const radios = document.getElementsByName(`q${i}`);
+        let dijawab = false;
+        for(let r of radios) {
+            if(r.checked) { dijawab = true; break; }
         }
+        if(!dijawab) {
+            soalanTertinggal.push(i);
+            document.getElementById(`box_q${i}`).classList.add('unanswered-highlight');
+        }
+    }
 
-        function nextQuestion() {
-            const selectedOption = document.querySelector('input[name="quiz-ans"]:checked');
+    if(soalanTertinggal.length > 0) {
+        alert(`Terdapat ${soalanTertinggal.length} soalan yang belum dijawab. Sila lengkapkan tapak soalan bertanda merah.`);
+        document.getElementById(`box_q${soalanTertinggal[0]}`).scrollIntoView({ behavior: 'smooth', block: 'center' });
+        return;
+    }
+    
+    const masaSekarang = new Date().toLocaleString('ms-MY', { timeZone: 'Asia/Kuala_Lumpur' });
+    document.getElementById('resNama').innerText = namaInput.value;
+    document.getElementById('resNoPend').innerText = noPendInput.value;
+    document.getElementById('resJantina').innerText = jantinaInput.value;
+    document.getElementById('resMasa').innerText = masaSekarang;
 
-            if (!selectedOption) {
-                alert("Sila pilih JAWAPAN sebelum meneruskan.");
-                return;
+    const jawapan = [];
+    for(let i=1; i<=160; i++) {
+        const radios = document.getElementsByName(`q${i}`);
+        let val = 0;
+        for(let r of radios) {
+            if(r.checked) { val = parseInt(r.value); break; }
+        }
+        jawapan[i] = val;
+    }
+
+    const scores = Array(16).fill(0);
+    for(let t = 0; t < 16; t++) {
+        const barisId = t + 1;
+        for(let lajur = 0; lajur < 10; lajur++) {
+            const itemNum = barisId + (lajur * 16);
+            if(jawapan[itemNum] === 1) {
+                scores[t]++;
             }
+        }
+    }
 
-            userAnswers[currentIndex] = selectedOption.value;
+    const tbody = document.getElementById('resultTableBody');
+    tbody.innerHTML = '';
+    let isLie = false;
 
-            if (currentIndex < questions.length - 1) {
-                currentIndex++;
-                renderQuestion();
+    traitsConfig.forEach((trait, index) => {
+        const rawScore = scores[index];
+        const percentage = rawScore * 10;
+        
+        let tahap = '';
+        let badgeClass = '';
+        let desc = '';
+
+        if (index === 15) { 
+            if (percentage > 50) {
+                tahap = "Kurang Jujur";
+                badgeClass = "bg-danger";
+                desc = trait.desc.T;
+                isLie = true;
             } else {
-                calculateAndShowResults();
+                tahap = "Jujur";
+                badgeClass = "bg-success";
+                desc = trait.desc.R;
             }
+        } else if (index === 9) { 
+            if (percentage <= 30) { tahap = "Rendah"; badgeClass = "bg-danger"; desc = trait.desc.R; }
+            else if (percentage <= 55) { tahap = "Sederhana"; badgeClass = "bg-success"; desc = trait.desc.S; }
+            else { tahap = "Tinggi"; badgeClass = "bg-warning text-dark"; desc = trait.desc.T; }
+        } else { 
+            if (percentage <= 40) { tahap = "Rendah"; badgeClass = "bg-secondary"; desc = trait.desc.R; }
+            else if (percentage <= 70) { tahap = "Sederhana"; badgeClass = "bg-info text-dark"; desc = trait.desc.S; }
+            else { tahap = "Tinggi"; badgeClass = "bg-primary"; desc = trait.desc.T; }
         }
 
-        function prevQuestion() {
-            if (currentIndex > 0) {
-                currentIndex--;
-                renderQuestion();
-            }
-        }
+        const printClass = (index === 9) ? 'page-break-row' : '';
 
-        const colorProfiles = {
-            Merah: {
-                nama: "Jiwa Merah (Dominan, Result-Oriented)",
-                kekuatan: "Fokus pada hasil akhir, berani mengambil keputusan strategik, tegas, berwibawa, dan cekap memimpin pasukan.",
-                risiko: "Cepat marah/tidak sabar dengan gerak kerja yang lambat, cenderung mengawal keadaan (controlling), dan kadangkala terlalu keras ketika bercakap.",
-                komunikasi: "Terus ke isi utama (to-the-point), tegas, dan memberikan arahan yang jelas.",
-                fokus: "Belajar mengawal emosi kemarahan, menghargai proses kerja orang lain, serta melatih seni mendengar pendapat kumpulan.",
-                habit: ["Ambil masa 5 saat sebelum merespon situasi yang mencabar emosi.", "Gunakan teknik penegasan lembut: 'Saya hargai usaha anda, mari kita baiki bahagian ini bersama.'", "Sediakan satu slot seminggu untuk mendengar maklum balas ahli pasukan."]
-            },
-            Kuning: {
-                nama: "Jiwa Kuning (Ceria, Kreatif, Sosial)",
-                kekuatan: "Kreatif, berkarisma membawa tenaga positif, mudah membina jaringan sosial, pandai berkomunikasi, dan fokus pada peluang baru.",
-                risiko: "Mudah bosan dengan tugasan rutin, lemah dalam mengurus perincian (detail), sukar mengekalkan konsistensi, dan mudah teralih perhatian.",
-                komunikasi: "Sangat ramah, ekspresif, suka bercerita, dan menggunakan elemen keceriaan.",
-                fokus: "Membina disiplin untuk menyelesaikan projek yang dimula, mengurus ketepatan jadual, serta melatih kefokusan pada perincian.",
-                habit: ["Gunakan aplikasi kalendar/planner harian untuk mengunci tarikh tugasan penting.", "Selesaikan satu tugasan fokus selama 25 minit tanpa menyentuh telefon (Teknik Pomodoro).", "Tulis senarai semak (checklist) tiga perkara utama yang wajib diselesaikan setiap pagi."]
-            },
-            Biru: {
-                nama: "Jiwa Biru (Teliti, Sistematik, Logik)",
-                kekuatan: "Sangat teliti dengan data/fakta, sistematik, patuh pada SOP, analitikal, berdisiplin tinggi, dan mementingkan kualiti kerja yang sempurna.",
-                risiko: "Takut kepada kegagalan, cenderung menjadi perfeksionis melampau, overthinking, serta sukar menerima perubahan drastik yang tidak dirancang.",
-                komunikasi: "Berfikir mendalam sebelum bercakap, berasaskan logik fakta, dan formal.",
-                fokus: "Belajar menerima hakikat bahawa tiada perkara yang 100% sempurna, membina fleksibiliti, serta lebih berani menyuarakan pandangan walaupun dalam ketidakpastian.",
-                habit: ["Latih diri membuat keputusan kecil dalam masa kurang daripada 3 minit.", "Suarakan sekurang-kurangnya satu pendapat dalam setiap sesi perbincangan kumpulan.", "Gunakan ayat asertif lembut: 'Berdasarkan data ini, saya rasa kita boleh cuba kaedah alternatif ini.'"]
-            },
-            Hijau: {
-                nama: "Jiwa Hijau (Sabar, Setia, Pendamai)",
-                kekuatan: "Sangat penyabar, pendengar yang cemerlang, setia dalam hubungan pasukan, mengutamakan keharmonian, dan empati yang sangat tinggi.",
-                risiko: "Takut kepada konflik sehingga cenderung memendam perasaan, sukar berkata 'TIDAK', cepat mengalah, dan kurang tegas dalam menyatakan pendirian.",
-                komunikasi: "Lembut, lebih banyak mendengar daripada bercakap, mesra tetapi menyembunyikan emosi sebenar.",
-                fokus: "Belajar menetapkan sempadan diri (boundary), berani mempertahankan hak/pendirian, serta berkomunikasi secara asertif.",
-                habit: ["Latih berkata 'Tidak' dengan sopan jika tugasan sedia ada sudah terlalu padat.", "Gunakan formula 'Saya rasa... kerana...' untuk meluahkan emosi ringan setiap hari kepada rakan dipercayai.", "Pilih satu tugasan tanggungjawab peribadi dan laksanakan sepenuhnya secara berdikari."]
-            }
-        };
-
-        function calculateAndShowResults() {
-            let scores = { Merah: 0, Kuning: 0, Biru: 0, Hijau: 0 };
-
-            questions.forEach((q, index) => {
-                if (userAnswers[index] === "YA") {
-                    scores[q.type]++;
-                }
-            });
-
-            let percentages = {
-                Merah: Math.round((scores.Merah / 25) * 100),
-                Kuning: Math.round((scores.Kuning / 25) * 100),
-                Biru: Math.round((scores.Biru / 25) * 100),
-                Hijau: Math.round((scores.Hijau / 25) * 100)
-            };
-
-            document.getElementById("res-student-name").innerText = studentData.name.toUpperCase();
-            document.getElementById("res-student-matrix").innerText = `No. Matriks: ${studentData.matrix.toUpperCase()}`;
-
-            document.getElementById("score-merah-txt").innerText = `${percentages.Merah}% (${scores.Merah}/25)`;
-            document.getElementById("bar-merah").style.width = `${percentages.Merah}%`;
-            document.getElementById("score-kuning-txt").innerText = `${percentages.Kuning}% (${scores.Kuning}/25)`;
-            document.getElementById("bar-kuning").style.width = `${percentages.Kuning}%`;
-            document.getElementById("score-biru-txt").innerText = `${percentages.Biru}% (${scores.Biru}/25)`;
-            document.getElementById("bar-biru").style.width = `${percentages.Biru}%`;
-            document.getElementById("score-hijau-txt").innerText = `${percentages.Hijau}% (${scores.Hijau}/25)`;
-            document.getElementById("bar-hijau").style.width = `${percentages.Hijau}%`;
-
-            let sortedColors = Object.keys(scores).sort((a, b) => scores[b] - scores[a]);
-            let primaryColor = sortedColors[0];
-            let secondaryColor = sortedColors[1];
-
-            let pProfile = colorProfiles[primaryColor];
-            let sProfile = colorProfiles[secondaryColor];
-
-            let htmlReport = `
-            <p><strong>Dominan:</strong> Jiwa ${primaryColor} (${scores[primaryColor]}/25)</p>
-            <p><strong>Kedua Tertinggi:</strong> Jiwa ${secondaryColor} (${scores[secondaryColor]}/25)</p>
-            <p class="mb-3">Pelajar mempunyai profil <strong>Gabungan Jiwa ${primaryColor}–${secondaryColor}</strong>.</p>
-                                
-            <p><strong>Interpretasi Ringkas PA:</strong><br>
-            Karakter utama pelajar dipengaruhi oleh sifat <em>${primaryColor}</em> (${pProfile.kekuatan.split(',')[0]}), yang diimbangi dengan elemen <em>${secondaryColor}</em> (${sProfile.kekuatan.split(',')[0]}).</p>
-                                
-            <hr>
-            <p><strong>🎯 Ringkasan Profil Kepimpinan & Akademik:</strong></p>
-            <ul>
-                <li><strong>Kekuatan Utama:</strong> ${pProfile.kekuatan}</li>
-                <li><strong>Risiko Tingkah Laku:</strong> ${pProfile.risiko}</li>
-                <li><strong>Pola Komunikasi:</strong> ${pProfile.komunikasi}</li>
-                <li><strong>Fokus Pembangunan PA:</strong> ${pProfile.fokus}</li>
-            </ul>
-                                
-            <p><strong>🌱 Habit Baharu yang Perlu Dibina oleh Pelajar:</strong></p>
-            <ul>
-                ${pProfile.habit.map(h => `<li>${h}</li>`).join('')}
-            </ul>
+        tbody.innerHTML += `
+            <tr class="${printClass} ${index === 15 ? 'table-warning fw-bold' : ''}">
+                <td class="p-3"><strong>${trait.acronym}</strong> - ${trait.name}</td>
+                <td class="text-center">${rawScore} / 10 (${percentage}%)</td>
+                <td class="text-center"><span class="badge ${badgeClass} px-3 py-2 rounded-pill">${tahap}</span></td>
+                <td class="text-secondary-emphasis" style="font-size:13.5px; line-height:1.5;">${desc}</td>
+            </tr>
         `;
+    });
 
-            finalNarrativeOutput = `📋 ANALISIS PERSONALITI WARNA JIWA (PA)\n--------------------------------------\nNAMA: ${studentData.name.toUpperCase()}\nNO. MATRIKS: ${studentData.matrix.toUpperCase()}\n\n📊 SKOR PENILAIAN:\n- Jiwa Merah  : ${percentages.Merah}% (${scores.Merah}/25)\n- Jiwa Kuning : ${percentages.Kuning}% (${scores.Kuning}/25)\n- Jiwa Biru   : ${percentages.Biru}% (${scores.Biru}/25)\n- Jiwa Hijau  : ${percentages.Hijau}% (${scores.Hijau}/25)\n\n🔍 ANALISIS PROFIL:\n* Dominan: Jiwa ${primaryColor} (${scores[primaryColor]}/25)\n* Kedua Tertinggi: Jiwa ${secondaryColor} (${scores[secondaryColor]}/25)\n* Jenis Profil: Gabungan Jiwa ${primaryColor}-${secondaryColor}\n\n💡 RINGKASAN EKSEKUTIF:\n- Kekuatan: ${pProfile.kekuatan}\n- Risiko/Kekangan: ${pProfile.risiko}\n- Pola Komunikasi: ${pProfile.komunikasi}\n- Fokus Intervensi PA: ${pProfile.fokus}\n\n🚀 CADANGAN HABIT HARIAN PELAJAR:\n${pProfile.habit.map((h, i) => `${i + 1}. ${h}`).join('\n')}\n--------------------------------------\n*Data ini dijana secara automatik untuk simpanan fail Penasihat Akademik (PA).*`;
+    const alertBox = document.getElementById('validityAlert');
+    alertBox.className = "alert p-3 rounded-3";
+    if (isLie) {
+        alertBox.classList.add('alert-danger');
+        alertBox.innerHTML = `<strong>⚠️ Amaran Kebolehpercayaan Profil:</strong> Skor Skala Penipuan anda melebihi 50%. Anda berkecenderungan mencantikkan jawapan. Profil keputusan ini mungkin kurang tepat atau tidak boleh dipercayai.`;
+    } else {
+        alertBox.classList.add('alert-success');
+        alertBox.innerHTML = `<strong>✅ Profil Sah:</strong> Skor Skala Penipuan anda berada pada tahap yang baik (&le; 50%). Keputusan inventori ini boleh dipercayai untuk rujukan kaunseling.`;
+    }
 
-            document.getElementById("dynamic-analysis-container").innerHTML = htmlReport;
-            document.getElementById("view-quiz").classList.add("d-none");
-            document.getElementById("view-results").classList.remove("d-none");
-        }
-
-        function copySummary() {
-            if (!finalNarrativeOutput) {
-                alert("Tiada data analisis untuk disalin.");
-                return;
-            }
-            navigator.clipboard.writeText(finalNarrativeOutput).then(() => {
-                alert("Analisis naratif lengkap berjaya disalin! Pelajar boleh terus hantar kepada PA melalui WhatsApp.");
-            }).catch(err => {
-                alert("Gagal menyalin teks secara automatik. Sila salin manual pada skrin.");
-            });
-        }
-
-        function printReport() {
-            window.print();
-        }
-    </script>
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    const resultCard = document.getElementById('resultCard');
+    resultCard.classList.remove('d-none');
+    resultCard.scrollIntoView({ behavior: 'smooth' });
+});
+</script>
 </body>
-
 </html>
